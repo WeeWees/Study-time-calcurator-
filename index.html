@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Экзаменатор — план подготовки</title>
+<meta name="description" content="Калькулятор ежедневного времени подготовки к экзаменам">
+<style>
+:root{color-scheme:light;--bg:#f5f6f8;--card:#fff;--text:#17202b;--muted:#697586;--line:#e4e8ee;--accent:#315efb;--soft:#edf1ff;--green:#16845b}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 Inter,system-ui,-apple-system,Segoe UI,sans-serif}
+.wrap{max-width:850px;margin:auto;padding:32px 18px 60px}.top{display:flex;justify-content:space-between;align-items:center;margin-bottom:26px}.eyebrow{font-size:12px;color:var(--muted);letter-spacing:.08em;text-transform:uppercase}.brand{font-size:27px;font-weight:750;letter-spacing:-.04em}.tag{font-size:12px;background:var(--soft);padding:6px 10px;border-radius:20px}
+h2{font-size:17px;margin:0 0 15px}p{margin:5px 0;color:var(--muted)}.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:20px;margin:14px 0;box-shadow:0 3px 14px #17202b08}
+.row{display:flex;gap:12px;align-items:center}.between{justify-content:space-between}.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}.field{display:flex;flex-direction:column;gap:6px;min-width:0}label{font-size:13px;font-weight:600;color:#465160}
+input,select{width:100%;min-width:0;padding:11px 12px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--text);font:inherit}input:focus,select:focus{outline:2px solid #315efb35;border-color:var(--accent)}
+button{font:inherit;cursor:pointer;border:0;border-radius:10px;padding:11px 15px;font-weight:650}.primary{background:var(--accent);color:white}.secondary{background:var(--soft);color:var(--accent)}.remove{background:#fff0f0;color:#b33d3d;padding:8px 10px;font-size:12px}
+.subject{border:1px solid var(--line);border-radius:13px;padding:15px;margin-top:12px}.subject h3{margin:0;font-size:15px}.range-line{display:grid;grid-template-columns:1fr 35px;gap:12px;align-items:center}.range-line input{padding:0;accent-color:var(--accent)}.range-value{text-align:right;font-weight:700;font-variant-numeric:tabular-nums}
+.hint{font-size:12px;color:var(--muted)}.step{display:flex;align-items:center;gap:9px;margin-bottom:15px}.num{width:25px;height:25px;border-radius:50%;display:grid;place-items:center;background:var(--soft);color:var(--accent);font-weight:750;font-size:12px}
+.result-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px}.metric{background:#f7f8fb;padding:14px;border-radius:12px}.metric small{display:block;color:var(--muted)}.metric strong{font-size:25px;letter-spacing:-.04em}
+.bar{height:9px;background:var(--line);border-radius:20px;overflow:hidden}.bar>span{display:block;height:100%;background:var(--accent);border-radius:20px}
+.result-item{padding:12px 0;border-bottom:1px solid var(--line)}.result-item:last-child{border:0}.result-head{display:flex;justify-content:space-between;gap:10px;font-weight:650}.submeta{font-size:12px;color:var(--muted);margin:3px 0 8px}
+.footer{text-align:center;color:var(--muted);font-size:12px;margin-top:20px}
+@media(max-width:560px){.wrap{padding:22px 13px 40px}.card{padding:16px}.grid{grid-template-columns:1fr 1fr}.brand{font-size:24px}}
+</style>
+</head>
+<body>
+<main class="wrap">
+<header class="top"><div><div class="eyebrow">Планировщик учебной нагрузки</div><div class="brand">Экзаменатор</div></div><div class="tag">Бета · 1.0</div></header>
+
+<section class="card">
+ <div class="step"><span class="num">1</span><h2>Добавь экзамены</h2></div>
+ <p>Укажи название каждого предмета и сколько дней осталось до экзамена.</p>
+ <div id="subjects"></div>
+ <button class="secondary" id="add" style="margin-top:13px">＋ Добавить предмет</button>
+</section>
+
+<section class="card">
+ <div class="step"><span class="num">2</span><h2>Ограничение по времени</h2></div>
+ <div class="grid">
+  <div class="field"><label for="limit">Максимум часов в день</label><input id="limit" type="number" min="0.5" max="24" step="0.5" value="8"></div>
+  <div class="field"><label for="scale">Интенсивность модели</label><select id="scale"><option value="1">Спокойная</option><option value="1.5" selected>Стандартная</option><option value="2">Интенсивная</option></select></div>
+ </div>
+ <p class="hint" style="margin-top:10px">Лимит — это потолок, а не обязательная норма. Если расчётная потребность меньше лимита, свободное время останется свободным.</p>
+</section>
+
+<section class="card">
+ <div class="step"><span class="num">3</span><h2>Оцени сложность предметов</h2></div>
+ <p>Оценки от 0 до 5: 0 — минимально, 5 — максимально.</p>
+ <div id="ratings"></div>
+</section>
+
+<section class="card" id="results">
+ <div class="step"><span class="num">4</span><h2>План ежедневной подготовки</h2></div>
+ <div class="result-grid">
+  <div class="metric"><small>Всего в день</small><strong id="total">—</strong></div>
+  <div class="metric"><small>Твой дневной лимит</small><strong id="cap">8 ч</strong></div>
+ </div>
+ <div style="margin-top:16px"><div class="row between" style="font-size:12px;margin-bottom:7px"><span class="hint">Использование лимита</span><b id="percent">—</b></div><div class="bar"><span id="bar" style="width:0"></span></div><p class="hint" id="remaining"></p></div>
+ <div id="breakdown" style="margin-top:12px"></div>
+ <p class="hint" id="status"></p>
+</section>
+<div class="footer">Данные сохраняются автоматически в этом браузере. Расчёт — ориентировочная математическая модель, а не научная норма.</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const criteria=[['material','Сложность материала',2],['volume','Объём материала',3],['practice','Практическая сложность',2],['knowledge','Недостаток начальных знаний',3]];
+let exams=[];
+const presets=['Математика','Физика','Химия'];
+function fresh(i){return {id:crypto.randomUUID?crypto.randomUUID():String(Date.now()+Math.random()),name:presets[i]||'Новый предмет',days:[10,15,20][i]||14,material:3,volume:3,practice:3,knowledge:3};}
+function safe(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));}
+function save(){try{localStorage.setItem('exam-planner-v1',JSON.stringify({exams,limit:$('limit').value,scale:$('scale').value}));}catch(e){}}
+function load(){try{let x=JSON.parse(localStorage.getItem('exam-planner-v1'));if(x&&Array.isArray(x.exams)&&x.exams.length){exams=x.exams;$('limit').value=x.limit||8;$('scale').value=x.scale||1.5;}}catch(e){}if(!exams.length)exams=[fresh(0),fresh(1),fresh(2)];}
+function render(){
+ $('subjects').innerHTML=exams.map((e,i)=>`<div class="subject"><div class="row between"><h3>Экзамен ${i+1}</h3><button class="remove" data-remove="${e.id}" ${exams.length===1?'disabled':''}>Удалить</button></div><div class="grid" style="margin-top:12px"><div class="field"><label>Название предмета</label><input data-id="${e.id}" data-key="name" value="${safe(e.name)}" placeholder="Например, математика"></div><div class="field"><label>Дней до экзамена</label><input type="number" min="1" max="365" data-id="${e.id}" data-key="days" value="${e.days}"></div></div></div>`).join('');
+ $('ratings').innerHTML=exams.map((e,i)=>`<div class="subject"><div class="row between"><h3>${safe(e.name||'Предмет '+(i+1))}</h3><span class="hint">Индекс: <b id="index-${e.id}">—</b></span></div>${criteria.map(([key,label])=>`<div style="margin-top:12px"><div class="range-line"><label>${label}</label><span class="range-value" id="val-${e.id}-${key}">${e[key]}/5</span></div><input type="range" min="0" max="5" step="1" value="${e[key]}" data-id="${e.id}" data-key="${key}" aria-label="${label}"></div>`).join('')}</div>`).join('');
+ calculate();save();
+}
+function calcIndex(e){return 10+2*e.material+3*e.volume+2*e.practice+3*e.knowledge;}
+function format(min){min=Math.max(0,Math.round(min/5)*5);let h=Math.floor(min/60),m=min%60;return h?(h+' ч'+(m?' '+m+' мин':'')):m+' мин';}
+function calculate(){
+ let limit=Math.max(.5,Math.min(24,Number($('limit').value)||.5))*60;
+ let scale=Number($('scale').value)||1.5;
+ let data=exams.map(e=>{let k=calcIndex(e),d=Math.max(1,Math.min(365,Number(e.days)||1));let priority=k/Math.pow(d,.7);let demand=scale*priority*12;return {...e,k,d,priority,demand};});
+ let demandSum=data.reduce((a,e)=>a+e.demand,0),total=Math.min(limit,demandSum);
+ let allocations=data.map(e=>demandSum?total*e.demand/demandSum:0);
+ let rounded=allocations.map(x=>Math.round(x/5)*5);
+ let diff=Math.round(total/5)*5-rounded.reduce((a,b)=>a+b,0);
+ if(rounded.length){let idx=allocations.indexOf(Math.max(...allocations));rounded[idx]=Math.max(0,rounded[idx]+diff);}
+ $('total').textContent=format(rounded.reduce((a,b)=>a+b,0));$('cap').textContent=(limit/60).toLocaleString('ru-RU')+' ч';
+ let actual=rounded.reduce((a,b)=>a+b,0),pct=Math.min(100,actual/limit*100);
+ $('percent').textContent=Math.round(pct)+'%';$('bar').style.width=pct+'%';$('remaining').textContent='До дневного лимита остаётся '+format(Math.max(0,limit-actual))+'.';
+ $('breakdown').innerHTML=data.map((e,i)=>`<div class="result-item"><div class="result-head"><span>${safe(e.name||'Предмет '+(i+1))}</span><span>${format(rounded[i])}</span></div><div class="submeta">Индекс сложности ${e.k}/60 · Приоритет ${e.priority.toFixed(2)} · ${e.d} дн. до экзамена</div><div class="bar"><span style="width:${demandSum?100*e.demand/demandSum:0}%"></span></div></div>`).join('');
+ $('status').textContent=demandSum>limit?'Расчётная потребность выше лимита: время распределено пропорционально приоритетам.':'Расчётная потребность ниже лимита: свободное время не добавляется автоматически.';
+ data.forEach(e=>{let el=$('index-'+e.id);if(el)el.textContent=e.k+'/60';});
+ save();
+}
+$('add').addEventListener('click',()=>{exams.push(fresh(exams.length));render();});
+$('subjects').addEventListener('click',e=>{let b=e.target.closest('[data-remove]');if(!b)return;exams=exams.filter(x=>x.id!==b.dataset.remove);render();});
+function update(e){let id=e.target.dataset.id,key=e.target.dataset.key;if(!id||!key)return;let item=exams.find(x=>x.id===id);if(!item)return;item[key]=key==='name'?e.target.value:Math.max(1,Math.min(365,Number(e.target.value)||1));if(key==='name'){let r=$('ratings').querySelectorAll('.subject');let i=exams.indexOf(item);if(r[i])r[i].querySelector('h3').textContent=item.name||'Предмет '+(i+1);}calculate();}
+$('subjects').addEventListener('input',update);
+$('ratings').addEventListener('input',e=>{let id=e.target.dataset.id,key=e.target.dataset.key;if(!id||!key)return;let item=exams.find(x=>x.id===id);if(!item)return;item[key]=Number(e.target.value);$('val-'+id+'-'+key).textContent=item[key]+'/5';calculate();});
+$('limit').addEventListener('input',calculate);$('scale').addEventListener('change',calculate);
+load();render();
+</script>
+</body></html>
